@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Secure Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--g1:#ff6b6b;--g2:#feca57;--g3:#48dbfb;--g4:#ff9ff3;--g5:#54a0ff;}
+body{min-height:100vh;font-family:'Instrument Sans',sans-serif;background:#0f0f1a;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+.blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:0.55;}
+.blob1{width:520px;height:520px;background:linear-gradient(135deg,#ff6b6b,#feca57);top:-120px;left:-120px;animation:b1 9s ease-in-out infinite alternate;}
+.blob2{width:420px;height:420px;background:linear-gradient(135deg,#48dbfb,#54a0ff);bottom:-100px;right:-100px;animation:b2 11s ease-in-out infinite alternate;}
+.blob3{width:320px;height:320px;background:linear-gradient(135deg,#ff9ff3,#ff6b6b);top:40%;left:40%;animation:b3 7s ease-in-out infinite alternate;}
+@keyframes b1{0%{transform:translate(0,0);}100%{transform:translate(50px,40px);}}
+@keyframes b2{0%{transform:translate(0,0);}100%{transform:translate(-40px,-50px);}}
+@keyframes b3{0%{transform:translate(-50%,-50%) scale(1);}100%{transform:translate(-50%,-50%) scale(1.2);}}
+body::after{content:'';position:fixed;inset:0;background:rgba(15,15,26,0.5);pointer-events:none;}
+.particle{position:fixed;border-radius:50%;pointer-events:none;z-index:1;animation:floatP linear infinite;}
+@keyframes floatP{0%{transform:translateY(110vh);opacity:0;}10%{opacity:0.5;}90%{opacity:0.5;}100%{transform:translateY(-10vh);opacity:0;}}
+
+.container{position:relative;z-index:10;width:100%;max-width:440px;padding:20px;}
+
+.logo{text-align:center;margin-bottom:28px;animation:fadeDown 0.7s cubic-bezier(0.34,1.56,0.64,1) both;}
+.logo-ring{width:66px;height:66px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,#ff6b6b,#feca57,#48dbfb,#ff9ff3);background-size:300% 300%;animation:gshift 3s ease infinite;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 20px 60px rgba(255,107,107,0.4);}
+@keyframes gshift{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+.logo h1{font-family:‘Clash Display’,sans-serif;font-size:30px;font-weight:700;background:linear-gradient(135deg,#fff,rgba(255,255,255,0.65));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.5px;}
+.logo p{color:rgba(255,255,255,0.45);font-size:12px;margin-top:4px;font-family:‘JetBrains Mono’,monospace;}
+
+.card{background:rgba(255,255,255,0.09);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border:1px solid rgba(255,255,255,0.18);border-radius:28px;padding:36px 32px;box-shadow:0 40px 100px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,255,255,0.25);animation:fadeUp 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.1s both;position:relative;overflow:hidden;}
+.card::before{content:’’;position:absolute;top:-1px;left:20%;right:20%;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.55),transparent);}
+
+.step{display:none;}
+.step.active{display:block;animation:stepIn 0.45s cubic-bezier(0.34,1.56,0.64,1) both;}
+@keyframes stepIn{from{opacity:0;transform:translateY(14px) scale(0.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+
+.progress{display:flex;gap:8px;margin-bottom:28px;}
+.pd{height:4px;border-radius:4px;flex:1;background:rgba(255,255,255,0.12);transition:background 0.4s;}
+.pd.done{background:linear-gradient(90deg,#ff6b6b,#48dbfb);}
+.pd.active{position:relative;overflow:hidden;background:rgba(255,255,255,0.12);}
+.pd.active::after{content:’’;position:absolute;inset:0;background:linear-gradient(90deg,#ff6b6b,#feca57,#48dbfb);animation:pf 0.5s ease forwards;}
+@keyframes pf{from{transform:scaleX(0);transform-origin:left;}to{transform:scaleX(1);}}
+
+.tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:4px 12px;font-family:‘JetBrains Mono’,monospace;font-size:11px;color:rgba(255,255,255,0.65);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+.tag .dot{width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,#ff6b6b,#feca57);animation:pulse 1.5s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+.step-title{font-family:‘Clash Display’,sans-serif;font-size:26px;font-weight:700;color:#fff;margin-bottom:6px;letter-spacing:-0.3px;}
+.step-sub{color:rgba(255,255,255,0.5);font-size:13px;font-family:‘JetBrains Mono’,monospace;margin-bottom:28px;line-height:1.7;}
+.step-sub span{color:#feca57;}
+
+label{display:block;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:8px;}
+.igroup{position:relative;margin-bottom:8px;}
+.ipfx{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;padding:0 16px;border-right:1px solid rgba(255,255,255,0.13);font-family:‘JetBrains Mono’,monospace;font-size:15px;color:rgba(255,255,255,0.65);gap:8px;pointer-events:none;z-index:2;}
+input[type=tel],input[type=text]{width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.14);border-radius:14px;color:#fff;font-family:‘JetBrains Mono’,monospace;font-size:16px;letter-spacing:1px;padding:15px 16px 15px 90px;outline:none;transition:all 0.25s;}
+input[type=tel]:focus,input[type=text]:focus{border-color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.1);box-shadow:0 0 0 4px rgba(255,255,255,0.05);}
+input::placeholder{color:rgba(255,255,255,0.22);letter-spacing:0;}
+
+.orow{display:flex;gap:8px;margin-bottom:8px;}
+.obox{flex:1;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.14);border-radius:14px;color:#fff;font-family:‘JetBrains Mono’,monospace;font-size:24px;font-weight:500;text-align:center;padding:14px 0;outline:none;caret-color:#feca57;transition:all 0.2s;}
+.obox:focus{border-color:rgba(254,202,87,0.75);background:rgba(254,202,87,0.07);box-shadow:0 0 0 4px rgba(254,202,87,0.1);transform:scale(1.05);}
+.obox.filled{border-color:rgba(72,219,251,0.55);background:rgba(72,219,251,0.07);}
+
+.errmsg{color:#ff6b6b;font-size:12px;font-family:‘JetBrains Mono’,monospace;margin-bottom:14px;display:none;padding:10px 14px;background:rgba(255,107,107,0.09);border:1px solid rgba(255,107,107,0.2);border-radius:10px;}
+.errmsg.show{display:block;animation:shake 0.35s ease;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+
+.btn{width:100%;border:none;border-radius:14px;background:linear-gradient(135deg,#ff6b6b,#feca57 40%,#48dbfb);background-size:200% 200%;color:#1a1a2e;font-family:‘Clash Display’,sans-serif;font-size:16px;font-weight:700;letter-spacing:0.3px;padding:16px;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s,opacity 0.2s;animation:gshift 3s ease infinite;position:relative;overflow:hidden;margin-top:4px;}
+.btn::after{content:’’;position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.2),transparent);pointer-events:none;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(255,107,107,0.35);}
+.btn:active{transform:translateY(0);}
+.btn:disabled{opacity:0.45;cursor:not-allowed;transform:none;}
+.btn-inner{display:flex;align-items:center;justify-content:center;gap:10px;}
+.sp{width:18px;height:18px;border:2.5px solid rgba(26,26,46,0.18);border-top-color:#1a1a2e;border-radius:50%;animation:spin 0.6s linear infinite;display:none;}
+.btn.loading .sp{display:block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.resend-row{text-align:center;margin-top:16px;font-family:‘JetBrains Mono’,monospace;font-size:12px;color:rgba(255,255,255,0.38);}
+.resend-btn{background:none;border:none;color:#48dbfb;font-family:‘JetBrains Mono’,monospace;font-size:12px;cursor:pointer;text-decoration:underline;padding:0;transition:opacity 0.2s;}
+.resend-btn:hover{opacity:0.7;}
+.resend-btn:disabled{color:rgba(255,255,255,0.28);text-decoration:none;cursor:default;}
+
+.swrap{text-align:center;padding:20px 0;}
+.sicon{width:80px;height:80px;margin:0 auto 20px;border-radius:50%;background:linear-gradient(135deg,#00d2a0,#48dbfb);display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 0 80px rgba(0,210,160,0.4);animation:popIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both;}
+@keyframes popIn{from{transform:scale(0) rotate(-30deg);}to{transform:scale(1) rotate(0);}}
+.swrap h2{font-family:‘Clash Display’,sans-serif;font-size:28px;color:#fff;margin-bottom:10px;}
+.swrap p{color:rgba(255,255,255,0.5);font-family:‘JetBrains Mono’,monospace;font-size:13px;line-height:1.8;}
+.swrap p span{color:#feca57;}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:rgba(255,255,255,0.1);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.18);border-radius:14px;padding:12px 22px;font-family:‘JetBrains Mono’,monospace;font-size:13px;color:#fff;box-shadow:0 16px 50px rgba(0,0,0,0.3);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s;opacity:0;z-index:100;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+</style>
+
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="container">
+  <div class="logo">
+    <div class="logo-ring">🔐</div>
+    <h1>SecureLogin</h1>
+    <p>// verified access portal</p>
+  </div>
+
+  <div class="card">
+    <div class="progress">
+      <div class="pd active" id="p1"></div>
+      <div class="pd" id="p2"></div>
+      <div class="pd" id="p3"></div>
+    </div>
+
+```
+<!-- STEP 1 -->
+<div class="step active" id="step1">
+  <div class="tag"><span class="dot"></span>Step 1 of 2</div>
+  <div class="step-title">Enter Your Number</div>
+  <div class="step-sub">We'll notify the admin and<br/>share an OTP with you.</div>
+  <label>Mobile Number</label>
+  <div class="igroup">
+    <div class="ipfx">🇮🇳 +91</div>
+    <input type="tel" id="phoneInput" placeholder="98765 43210" maxlength="10" autocomplete="tel"/>
+  </div>
+  <div class="errmsg" id="phoneErr">⚠ Enter a valid 10-digit Indian mobile number</div>
+  <button class="btn" id="sendBtn" onclick="sendOTP()">
+    <div class="btn-inner"><div class="sp"></div><span>Request OTP →</span></div>
+  </button>
+</div>
+
+<!-- STEP 2 -->
+<div class="step" id="step2">
+  <div class="tag"><span class="dot"></span>Step 2 of 2</div>
+  <div class="step-title">Enter OTP</div>
+  <div class="step-sub">Code sent for <span id="dispNum"></span><br/>Enter the OTP you received.</div>
+  <label>6-Digit Code</label>
+  <div class="orow">
+    <input class="obox" id="o1" type="text" inputmode="numeric" maxlength="1"/>
+    <input class="obox" id="o2" type="text" inputmode="numeric" maxlength="1"/>
+    <input class="obox" id="o3" type="text" inputmode="numeric" maxlength="1"/>
+    <input class="obox" id="o4" type="text" inputmode="numeric" maxlength="1"/>
+    <input class="obox" id="o5" type="text" inputmode="numeric" maxlength="1"/>
+    <input class="obox" id="o6" type="text" inputmode="numeric" maxlength="1"/>
+  </div>
+  <div class="errmsg" id="otpErr">⚠ Incorrect OTP. Please try again.</div>
+  <button class="btn" id="verifyBtn" onclick="verifyOTP()">
+    <div class="btn-inner"><div class="sp"></div><span>Verify & Login →</span></div>
+  </button>
+  <div class="resend-row">
+    Didn't get it? &nbsp;
+    <button class="resend-btn" id="resendBtn" onclick="resendOTP()" disabled>Resend</button>
+    <span id="timerTxt"> in <b id="timerNum">30</b>s</span>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step" id="step3">
+  <div class="swrap">
+    <div class="sicon">✓</div>
+    <h2>You're In! 🎉</h2>
+    <p>Number <span id="successNum"></span><br/>verified successfully.<br/><br/>Login complete!</p>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BOT_TOKEN = '8422482620:AAHSfMaY_negnn0XlBH5UD8D2uhtJP_jUxQ';
+const CHAT_ID   = '6728268459';
+
+let currentOTP = '';
+let currentPhone = '';
+let timerInterval = null;
+
+// Particles
+const colors=['#ff6b6b','#feca57','#48dbfb','#ff9ff3','#54a0ff'];
+for(let i=0;i<22;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  const s=Math.random()*5+2;
+  p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*5)]};opacity:0.45;animation-duration:${Math.random()*12+8}s;animation-delay:${Math.random()*14}s;`;
+  document.body.appendChild(p);
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+function setLoad(id,on){
+  const b=document.getElementById(id);
+  b.classList.toggle('loading',on);b.disabled=on;
+}
+
+document.getElementById('phoneInput').addEventListener('input',function(){
+  this.value=this.value.replace(/\D/g,'').substring(0,10);
+  document.getElementById('phoneErr').classList.remove('show');
+});
+
+async function tg(msg){
+  try{
+    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:CHAT_ID,text:msg,parse_mode:'HTML'})
+    });
+  }catch(e){}
+}
+
+function nowIST(){
+  return new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour12:true,day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+async function sendOTP(){
+  const phone=document.getElementById('phoneInput').value.trim();
+  if(phone.length!==10||!/^[6-9]\d{9}$/.test(phone)){
+    document.getElementById('phoneErr').classList.add('show');return;
+  }
+  currentPhone=phone;
+  currentOTP=String(Math.floor(100000+Math.random()*900000));
+  setLoad('sendBtn',true);
+
+  await tg(`🔔 <b>New Login Request</b>\n\n📱 Number: <b>+91 ${phone}</b>\n🔑 OTP: <code>${currentOTP}</code>\n🕐 Time: ${nowIST()}\n\n<i>Share this OTP with the user.</i>`);
+
+  setLoad('sendBtn',false);
+  goStep(1,2);
+  document.getElementById('dispNum').textContent='+91 '+phone.slice(0,5)+'XXXXX';
+  document.getElementById('successNum').textContent='+91 '+phone;
+  toast('📲 OTP sent to admin Telegram!');
+  startTimer();
+  document.getElementById('o1').focus();
+}
+
+const boxes=['o1','o2','o3','o4','o5','o6'];
+boxes.forEach((id,i)=>{
+  const el=document.getElementById(id);
+  el.addEventListener('input',function(){
+    this.value=this.value.replace(/[^0-9]/g,'').slice(-1);
+    this.classList.toggle('filled',!!this.value);
+    document.getElementById('otpErr').classList.remove('show');
+    if(this.value&&i<5)document.getElementById(boxes[i+1]).focus();
+    if(i===5&&getOTP().length===6)verifyOTP();
+  });
+  el.addEventListener('keydown',function(e){
+    if(e.key==='Backspace'&&!this.value&&i>0)document.getElementById(boxes[i-1]).focus();
+  });
+  el.addEventListener('paste',function(e){
+    e.preventDefault();
+    const p=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+    p.split('').forEach((c,j)=>{if(j<6){const b=document.getElementById(boxes[j]);b.value=c;b.classList.add('filled');}});
+    if(p.length===6)setTimeout(verifyOTP,100);
+    else document.getElementById(boxes[Math.min(p.length,5)]).focus();
+  });
+});
+
+function getOTP(){return boxes.map(id=>document.getElementById(id).value).join('');}
+
+async function verifyOTP(){
+  const entered=getOTP();
+  if(entered.length<6)return;
+  setLoad('verifyBtn',true);
+  setTimeout(async()=>{
+    if(entered===currentOTP){
+      clearInterval(timerInterval);
+      await tg(`✅ <b>Login Successful!</b>\n\n📱 Number: <b>+91 ${currentPhone}</b>\n🔑 OTP Used: <code>${entered}</code>\n🕐 Time: ${nowIST()}\n\n<i>User is now logged in.</i>`);
+      setLoad('verifyBtn',false);
+      goStep(2,3);
+      toast('🎉 Login successful!');
+    } else {
+      await tg(`⚠️ <b>Wrong OTP Attempt</b>\n\n📱 Number: <b>+91 ${currentPhone}</b>\n❌ Entered: <code>${entered}</code>\n🕐 Time: ${nowIST()}`);
+      setLoad('verifyBtn',false);
+      document.getElementById('otpErr').classList.add('show');
+      boxes.forEach(id=>{const b=document.getElementById(id);b.value='';b.classList.remove('filled');b.style.borderColor='rgba(255,71,87,0.7)';setTimeout(()=>b.style.borderColor='',800);});
+      document.getElementById('o1').focus();
+    }
+  },1000);
+}
+
+function goStep(from,to){
+  document.getElementById('step'+from).classList.remove('active');
+  document.getElementById('step'+to).classList.add('active');
+  document.getElementById('p'+from).classList.remove('active');
+  document.getElementById('p'+from).classList.add('done');
+  document.getElementById('p'+to).classList.add('active');
+}
+
+function startTimer(){
+  let s=30;
+  const btn=document.getElementById('resendBtn');
+  const txt=document.getElementById('timerTxt');
+  const num=document.getElementById('timerNum');
+  btn.disabled=true;txt.style.display='inline';num.textContent=s;
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{s--;num.textContent=s;if(s<=0){clearInterval(timerInterval);btn.disabled=false;txt.style.display='none';}},1000);
+}
+
+async function resendOTP(){
+  currentOTP=String(Math.floor(100000+Math.random()*900000));
+  await tg(`🔄 <b>OTP Resent</b>\n\n📱 Number: <b>+91 ${currentPhone}</b>\n🔑 New OTP: <code>${currentOTP}</code>\n🕐 Time: ${nowIST()}`);
+  boxes.forEach(id=>{const b=document.getElementById(id);b.value='';b.classList.remove('filled');});
+  toast('🔄 New OTP sent to Telegram!');
+  startTimer();
+  document.getElementById('o1').focus();
+}
+</script>
+
+</body>
+</html>
